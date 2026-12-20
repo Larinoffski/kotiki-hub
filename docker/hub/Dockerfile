@@ -1,13 +1,16 @@
-FROM golang:1.27.4-bookworm AS dev
+FROM --platform=$BUILDPLATFORM golang:1.27.4-bookworm AS dev
 
 ENV GOCACHE=/tmp/kotiki-hub-go-cache
 WORKDIR /src
 
 FROM dev AS build
 
+ARG TARGETOS
+ARG TARGETARCH
 COPY go.mod ./
 COPY cmd/ ./cmd/
-RUN CGO_ENABLED=0 go build -trimpath -o /kotiki-hub ./cmd/hub
+RUN CGO_ENABLED=0 GOOS="$TARGETOS" GOARCH="$TARGETARCH" \
+    go build -trimpath -o /kotiki-hub ./cmd/hub
 
 FROM scratch AS runtime
 

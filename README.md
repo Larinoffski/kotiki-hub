@@ -40,3 +40,6 @@ See [ADR 0001](docs/adr/0001-use-server-sent-events-for-board-updates.md).
 
 After CI passes on `main`, `.github/workflows/publish-image.yml` publishes
 `ghcr.io/larinoffski/kotiki-hub:sha-<commit>` to GHCR.
+
+Each published tag supports Linux on AMD64 and ARM64. Use the image index
+digest when pinning the image in Kotiki.
