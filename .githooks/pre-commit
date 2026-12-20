@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+
+git diff --cached --check
+if git diff --cached --name-only --diff-filter=ACMR |
+    awk '
+        /(^|\/)\.env\.example$/ { next }
+        /(^|\/)(\.env($|\.)|\.envrc$|envs\/secrets\/|id_rsa)|\.(pem|key|p12|pfx)$/ { bad = 1 }
+        END { exit !bad }
+    '
+then
+    echo 'Refusing to commit runtime environment or credential files.' >&2
+    exit 1
+fi

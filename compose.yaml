@@ -1,0 +1,16 @@
+name: kotiki-hub
+
+services:
+  hub:
+    image: ${HUB_IMAGE:?set HUB_IMAGE}
+    environment:
+      APP_ENV: ${APP_ENV:?set APP_ENV}
+      HUB_PUBLISH_TOKEN: ${HUB_PUBLISH_TOKEN:?set HUB_PUBLISH_TOKEN}
+    ports:
+      - "127.0.0.1:${HUB_BIND_PORT:?set HUB_BIND_PORT}:8080"
+    init: true
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
