@@ -1,0 +1,17 @@
+services:
+  hub:
+    image: kotiki-hub-dev
+    pull_policy: build
+
+    build:
+      context: .
+      dockerfile: docker/hub/Dockerfile
+      target: dev
+    user: "${HOST_UID:?set HOST_UID}:${HOST_GID:?set HOST_GID}"
+    working_dir: /src
+    volumes:
+      - .:/src
+    tmpfs:
+      # Go runs test binaries from its temporary build directory.
+      - /tmp:exec,nosuid,nodev,mode=1777
+    command: ["sleep", "infinity"]
