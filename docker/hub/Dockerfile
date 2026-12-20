@@ -1,4 +1,4 @@
-FROM golang:1.26.12-bookworm AS dev
+FROM golang:1.27.4-bookworm AS dev
 
 ENV GOCACHE=/tmp/kotiki-hub-go-cache
 WORKDIR /src
