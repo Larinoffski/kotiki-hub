@@ -37,6 +37,7 @@ func run() error {
 	signalContext, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	if brokers := os.Getenv("KAFKA_BOOTSTRAP_SERVERS"); brokers != "" {
+		hub.waitingForKafka.Store(true)
 		consumerDone := make(chan struct{})
 		go func() {
 			defer close(consumerDone)

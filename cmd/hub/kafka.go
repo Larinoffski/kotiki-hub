@@ -53,15 +53,25 @@ func (h *hub) runKafkaConsumer(ctx context.Context, brokers string) {
 }
 
 func (h *hub) consumeKafka(ctx context.Context, brokers []string) error {
+	defer h.waitingForKafka.Store(true)
+	markWaiting := func(context.Context, *kgo.Client, map[string][]int32) {
+		h.waitingForKafka.Store(true)
+	}
 	client, err := kgo.NewClient(
 		kgo.WithContext(ctx),
 		kgo.SeedBrokers(brokers...),
 		kgo.AllowAutoTopicCreation(),
 		kgo.ConsumeTopics("cat.placed"),
 		kgo.ConsumerGroup(kafkaConsumerGroup),
+		kgo.SessionTimeout(10*time.Second),
 		kgo.ConsumeResetOffset(kgo.NewOffset().AtStart()),
 		kgo.DisableAutoCommit(),
 		kgo.BlockRebalanceOnPoll(),
+		kgo.OnPartitionsAssigned(func(_ context.Context, _ *kgo.Client, partitions map[string][]int32) {
+			h.waitingForKafka.Store(len(partitions["cat.placed"]) == 0)
+		}),
+		kgo.OnPartitionsRevoked(markWaiting),
+		kgo.OnPartitionsLost(markWaiting),
 	)
 	if err != nil {
 		return fmt.Errorf("create Kafka client: %w", err)

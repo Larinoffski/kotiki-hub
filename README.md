@@ -42,6 +42,9 @@ If `KAFKA_BOOTSTRAP_SERVERS` is configured, the hub reads `cat.placed` in the
 `kotiki-hub` consumer group. The existing `field` stream receives only the
 coordinates, color, and team. The HTTP API is available in both modes and
 the local Kafka profile uses one hub instance.
+The internal `GET /readyz` endpoint returns HTTP 503 while the Kafka consumer
+has no assigned partitions and HTTP 204 once the hub is ready. HTTP mode
+returns 204 as soon as the server is running.
 See [ADR 0002](docs/adr/0002-consume-kafka-placement-events.md).
 
 ## Image
