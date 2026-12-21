@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -45,6 +46,8 @@ type hub struct {
 	connections    int
 	closed         bool
 	stats          metrics
+
+	waitingForKafka atomic.Bool
 }
 
 func newHub(historySize, queueSize, maxConnections int) *hub {

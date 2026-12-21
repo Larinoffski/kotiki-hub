@@ -33,6 +33,13 @@ func newHandler(h *hub, token string) http.Handler {
 	})
 	mux.HandleFunc("GET /v1/stream", h.serveStream)
 	mux.HandleFunc("GET /metrics", h.serveMetrics)
+	mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, r *http.Request) {
+		if h.waitingForKafka.Load() {
+			http.Error(w, "waiting for Kafka partition assignment", http.StatusServiceUnavailable)
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
+	})
 	return mux
 }
 

@@ -9,6 +9,25 @@ import (
 
 const testToken = "ci-placeholder-for-hub-publish-only"
 
+func TestReadinessFollowsKafkaPartitionAssignment(t *testing.T) {
+	hub := newHub(4, 2, 2)
+	handler := newHandler(hub, testToken)
+	assertStatus := func(want int) {
+		t.Helper()
+		request := httptest.NewRequest(http.MethodGet, "/readyz", nil)
+		response := httptest.NewRecorder()
+		handler.ServeHTTP(response, request)
+		if response.Code != want {
+			t.Fatalf("readiness status = %d, want %d", response.Code, want)
+		}
+	}
+	assertStatus(http.StatusNoContent)
+	hub.waitingForKafka.Store(true)
+	assertStatus(http.StatusServiceUnavailable)
+	hub.waitingForKafka.Store(false)
+	assertStatus(http.StatusNoContent)
+}
+
 func TestPublish(t *testing.T) {
 	handler := newHandler(newHub(4, 2, 2), testToken)
 
