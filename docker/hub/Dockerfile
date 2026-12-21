@@ -7,7 +7,8 @@ FROM dev AS build
 
 ARG TARGETOS
 ARG TARGETARCH
-COPY go.mod ./
+COPY go.mod go.sum ./
+RUN go mod download
 COPY cmd/ ./cmd/
 RUN CGO_ENABLED=0 GOOS="$TARGETOS" GOARCH="$TARGETARCH" \
     go build -trimpath -o /kotiki-hub ./cmd/hub
