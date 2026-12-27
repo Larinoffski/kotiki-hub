@@ -1,4 +1,4 @@
-FROM --platform=$BUILDPLATFORM golang:1.27.4-bookworm AS dev
+FROM --platform=$BUILDPLATFORM golang:1.27.5-bookworm AS dev
 
 ENV GOCACHE=/tmp/kotiki-hub-go-cache
 WORKDIR /src
